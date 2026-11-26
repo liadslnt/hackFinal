@@ -7,8 +7,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from trade_risk_analysis import build_mirror_dataset, default_output_path, save_dataset
-
+from src.trade_risk_analysis import build_mirror_dataset, default_output_path, save_dataset
 
 PROJECT_DIR = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
