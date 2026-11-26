@@ -6,7 +6,7 @@ import csv
 import pandas as pd
 import streamlit as st
 
-from trade_risk_analysis import build_mirror_dataset, default_output_path, load_dataset, save_dataset
+from src.trade_risk_analysis import build_mirror_dataset, default_output_path, load_dataset, save_dataset
 
 st.set_page_config(page_title="Mirror Risk Intelligence", page_icon=":bar_chart:", layout="wide")
 
