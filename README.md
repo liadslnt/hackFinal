@@ -163,6 +163,12 @@ This would allow the platform to correlate physical site activity with declared 
 
 If trade volumes increase sharply but the production site does not visibly expand or intensify, that becomes a stronger investigation signal.
 
+**Initial experimental work:** The repository includes a [Google Earth Engine script](src/gee_cauchari_surface_estimation.js) exploring rule-based estimation of visible site footprints around the Cauchari-Olaroz lithium site using Sentinel-2 imagery.
+
+The script compares imagery from late 2023 and late 2024. This is exploratory work, not a validated system for estimating production volumes or detecting fraud.
+
+See [Satellite Method](SATELLITE_METHOD.md) for the methodology and its limitations.
+
 ### 3. Gap Identification Between Physical Reality And Trade Claims
 
 The satellite layer would not be used as standalone proof. Instead, it would be compared with trade data.
@@ -211,50 +217,62 @@ Additional HS codes can be added easily in `app.py`.
 
 ## Project Structure
 
-```text
-app.py
-```
+- `app.py` — Main Streamlit application. Handles the user interface, country selection, risk display, partner flows, Argentina demo layers, and logistics context.
+- `src/trade_risk_analysis.py` — Core data engine. Fetches or loads trade data, computes reported exports, mirror imports, gaps, reasons, and risk levels.
+- `src/argentina_monthly_chart.py` — Builds the Argentina 2024 mirror-trade chart used in the demo.
+- `src/gee_cauchari_surface_estimation.js` — Experimental Google Earth Engine script for estimating visible site footprints using Sentinel-2 imagery.
+- `premium_server.py` — Python server supporting the alternative web interface.
+- `premium_app.html` — Alternative web interface.
+- `demo_site.html` — HTML demonstration interface.
+- `SATELLITE_METHOD.md` — Documentation of the experimental satellite methodology.
+- `requirements.txt` — Python dependencies.
 
-Main Streamlit application. Handles the user interface, country selection, risk display, partner flows, Argentina demo layers, and logistics context.
+The project also uses the following data and output files:
 
-```text
-trade_risk_analysis.py
-```
+- `mirror_risk_<hs_code>_<year>.json` — Cached analysis outputs. These allow the app to load results without re-fetching all trade data.
+- `TradeData_*.csv` — Local Comtrade CSV extracts used for specific evidence layers or fallback data.
+- `argentina_mirror_trade_quarterly_2024.png` — Chart image used for the Argentina quarterly comparison.
 
-Core data engine. Fetches or loads trade data, computes reported exports, mirror imports, gaps, reasons, and risk levels.
-
-```text
-argentina_monthly_chart.py
-```
-
-Builds the Argentina 2024 mirror-trade chart used in the demo.
-
-```text
-mirror_risk_<hs_code>_<year>.json
-```
-
-Cached analysis outputs. These allow the app to load quickly without re-fetching all trade data every time.
-
-```text
-TradeData_*.csv
-```
-
-Local Comtrade CSV extracts used for specific evidence layers or fallback data.
-
-```text
-requirements.txt
-```
-
-Python dependencies.
+The availability of cached data and locally generated files may affect which demonstration features work immediately after cloning the repository.
 
 ## Running The App
 
-Clone the repository and install the Python dependencies:
+Clone the repository:
 
 ```bash
 git clone https://github.com/liadslnt/hackFinal.git
 cd hackFinal
+```
+
+Create a Python virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it.
+
+On Windows (PowerShell):
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+On macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the dependencies:
+
+```bash
 python -m pip install -r requirements.txt
+```
+
+Start the Streamlit application:
+
+```bash
 python -m streamlit run app.py
 ```
 
@@ -264,23 +282,27 @@ Then open:
 http://localhost:8501
 ```
 
-The application includes cached data used for the demonstration. Fetching fresh data may depend on the availability and completeness of the public data sources.
+**Note:** The application requires its Python imports to match the repository structure. In particular, `app.py` should import the data engine from `src.trade_risk_analysis`.
+
+Fetching fresh data depends on the availability and completeness of the public data sources. Some demonstration views also use cached datasets or local files.
 
 ## Command-Line Dataset Generation
 
-You can also generate a dataset directly:
+You can also generate a dataset directly from the repository root:
 
 ```bash
-python trade_risk_analysis.py --product-code 283691 --year 2024
+python src/trade_risk_analysis.py --product-code 283691 --year 2024
 ```
 
-This creates a cached file such as:
+This generates an output file such as:
 
 ```text
 mirror_risk_283691_2024.json
 ```
 
-The app can then load the cached dataset instantly.
+By default, the script writes the file to the current working directory. Running the command from the repository root therefore places it where the Streamlit application expects the default cache filename.
+
+The app can then load the cached dataset without fetching it again.
 
 ## Design Principles
 
@@ -323,6 +345,3 @@ In short:
 ```text
 OriginTrace turns trade anomalies into actionable supply-chain investigations.
 ```
-
-
-
